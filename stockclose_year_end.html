@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockClose — Year-End Stock Count</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#687588;--line:#e7ebf1;--brand:#2457d6;--soft:#edf2ff;--green:#13865c;--red:#c43d4b;--amber:#a86b08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:#111d35;color:white;padding:20px max(18px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.brand span{color:#8eafff}.sub{color:#c1cbe0;font-size:12px;margin-top:3px}
+.wrap{max-width:1200px;margin:22px auto;padding:0 16px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 4px}.muted{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.filebtn{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--brand);color:white;font-size:13px}
+button.secondary,.filebtn{background:#fff;color:#263449;border:1px solid var(--line)}button.danger{background:#fff0f1;color:var(--red);border:1px solid #ffd7dc}button:disabled{opacity:.45;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #1d2b4407}
+.metric{font-size:25px;font-weight:800;margin-top:5px}.metric-label{font-size:12px;color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
+.gridform{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:10px}
+label{display:block;font-size:12px;font-weight:650;color:#526075;margin-bottom:5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #dce2eb;border-radius:8px;background:white;color:var(--ink);font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid #b9caff;border-color:var(--brand)}
+.formrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px;align-items:end;margin-top:14px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.toolbar input{max-width:340px;flex:1}.toolbar select{width:auto;min-width:150px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;min-width:850px;background:white}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f8f9fc;color:#627087;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:0}.qty{font-variant-numeric:tabular-nums;font-weight:700}.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:750}
+.pill.match{background:#e6f7ef;color:#13754f}.pill.short{background:#fff0f1;color:#b52d3c}.pill.extra{background:#fff5df;color:#94600a}.pill.pending{background:#edf0f5;color:#687588}
+.rowbtn{background:transparent;color:#42516a;padding:5px 7px}.empty{text-align:center;padding:35px;color:var(--muted)}
+.note{background:#edf3ff;border:1px solid #dbe6ff;color:#33496e;padding:12px 14px;border-radius:10px;margin:14px 0;font-size:12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:22px}
+.hidden{display:none!important}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.gridform{grid-template-columns:1fr 1fr}.formrow{grid-template-columns:1fr 1fr}.formrow button{grid-column:span 2}}
+@media(max-width:480px){.cards{gap:8px}.card{padding:12px}.metric{font-size:21px}.gridform{grid-template-columns:1fr}.topline{align-items:flex-start}.actions button,.actions .filebtn{flex:1;text-align:center}}
+@media print{body{background:white}header,.actions,.formrow,.toolbar,.no-print,footer{display:none!important}.wrap{max-width:none;margin:0;padding:0}.panel,.card{box-shadow:none}.cards{grid-template-columns:repeat(4,1fr)}table{min-width:0;font-size:10px}th,td{padding:6px}.tablewrap{overflow:visible}}
+</style></head>
+<body>
+<header><div><div class="brand">Stock<span>Close</span></div><div class="sub">Year-end physical stock reconciliation</div></div><div class="sub">LOCAL MODE · Data saved in this browser</div></header>
+<main class="wrap">
+ <div class="topline"><div><h1>Stock reconciliation</h1><div class="muted">Compare computer quantity with the stock you physically count.</div></div>
+ <div class="actions no-print"><label class="filebtn">Import computer stock<input id="file" type="file" accept=".csv,.txt" class="hidden"></label><button class="secondary" id="export">Export CSV</button><button class="secondary" onclick="window.print()">Print report</button></div></div>
+ <section class="panel">
+  <div class="gridform">
+   <div><label>Store / branch</label><input id="store" placeholder="e.g. Main Store"></div>
+   <div><label>Count date</label><input id="date" type="date"></div>
+   <div><label>Counted by</label><input id="counter" placeholder="Staff name"></div>
+   <div><label>Reviewed by</label><input id="reviewer" placeholder="Manager name"></div>
+  </div>
+ </section>
+ <section class="cards">
+  <div class="card"><div class="metric-label">Total items</div><div class="metric" id="total">0</div></div>
+  <div class="card"><div class="metric-label">Matched</div><div class="metric green" id="matched">0</div></div>
+  <div class="card"><div class="metric-label">Short / missing</div><div class="metric red" id="short">0</div></div>
+  <div class="card"><div class="metric-label">Extra stock</div><div class="metric amber" id="extra">0</div></div>
+ </section>
+ <div class="note"><b>Counting tip:</b> Import or enter the computer-stock snapshot first. Count the physical quantity and enter <b>0</b> when an item is confirmed absent. Leave it blank if it has not been counted yet. Investigate differences before changing stock in your main software.</div>
+ <section class="panel">
+  <h3 style="margin:0 0 12px">Add stock item</h3>
+  <div class="formrow">
+   <div><label>Item name / description</label><input id="name" placeholder="Medicine / product name"></div>
+   <div><label>Item code / barcode</label><input id="sku" placeholder="Optional"></div>
+   <div><label>Computer qty</label><input id="systemQty" type="number" min="0" step="any" placeholder="e.g. 25"></div>
+   <div><label>Physical qty</label><input id="physicalQty" type="number" min="0" step="any" placeholder="Counted qty"></div>
+   <button id="add">Add item</button>
+  </div>
+ </section>
+ <section class="panel" style="margin-top:14px">
+  <div class="topline" style="margin-bottom:8px"><div><h3 style="margin:0">Count sheet</h3><div class="muted" style="font-size:12px">Variance = physical quantity − computer quantity</div></div><div class="muted" id="progress">0 of 0 counted</div></div>
+  <div class="toolbar no-print">
+   <input id="search" placeholder="Search item name or code…">
+   <select id="filter"><option value="all">All items</option><option value="pending">Not counted</option><option value="match">Matched</option><option value="short">Short / missing</option><option value="extra">Extra stock</option></select>
+   <select id="sort"><option value="name">Sort: Name</option><option value="variance">Sort: Largest difference</option><option value="status">Sort: Status</option></select>
+   <button class="secondary" id="clear">Clear all</button>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Item / code</th><th>Computer qty</th><th>Physical qty</th><th>Variance</th><th>Status</th><th class="no-print">Action</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">No stock items yet. Add an item or import a CSV file.</div></div>
+ </section>
+ <footer>StockClose · Keep a backup by exporting your count sheet regularly. This page does not automatically update your inventory software.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let items=JSON.parse(localStorage.getItem('stockclose_items')||'[]');
+const meta=JSON.parse(localStorage.getItem('stockclose_meta')||'{}');
+['store','date','counter','reviewer'].forEach(k=>{if(meta[k])$(k).value=meta[k]});
+if(!$('date').value)$('date').value=new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem('stockclose_items',JSON.stringify(items));let m={};['store','date','counter','reviewer'].forEach(k=>m[k]=$(k).value);localStorage.setItem('stockclose_meta',JSON.stringify(m));render()}
+['store','date','counter','reviewer'].forEach(k=>$(k).addEventListener('change',save));
+function status(x){if(x.physical===null||x.physical===undefined||x.physical==='')return 'pending';let v=Number(x.physical)-Number(x.system);return v===0?'match':v<0?'short':'extra'}
+function variance(x){return status(x)==='pending'?null:Number(x.physical)-Number(x.system)}
+function render(){
+ let counts={total:items.length,matched:0,short:0,extra:0,pending:0};items.forEach(x=>counts[status(x)]++);
+ $('total').textContent=counts.total;$('matched').textContent=counts.matched;$('short').textContent=counts.short;$('extra').textContent=counts.extra;
+ $('progress').textContent=(counts.total-counts.pending)+' of '+counts.total+' counted';
+ let q=$('search').value.toLowerCase(),f=$('filter').value,arr=items.map((x,i)=>({...x,_i:i})).filter(x=>(x.name+' '+(x.sku||'')).toLowerCase().includes(q)&&(f==='all'||status(x)===f));
+ if($('sort').value==='variance')arr.sort((a,b)=>Math.abs(variance(b)??-1)-Math.abs(variance(a)??-1));
+ else if($('sort').value==='status')arr.sort((a,b)=>status(a).localeCompare(status(b)));
+ else arr.sort((a,b)=>a.name.localeCompare(b.name));
+ $('rows').innerHTML=arr.map((x,n)=>{let s=status(x),v=variance(x),label={pending:'Not counted',match:'Matched',short:'Short / missing',extra:'Extra'}[s];return `<tr><td>${n+1}</td><td><b>${esc(x.name)}</b><div class="muted" style="font-size:11px">${esc(x.sku||'')}</div></td><td class="qty">${x.system}</td><td><input aria-label="Physical quantity" style="width:105px;padding:7px" type="number" min="0" step="any" placeholder="Not counted" value="${x.physical??''}" onchange="setPhysical(${x._i},this.value)"></td><td class="qty ${v<0?'red':v>0?'amber':''}">${v===null?'—':(v>0?'+':'')+v}</td><td><span class="pill ${s}">${label}</span></td><td class="no-print"><button class="rowbtn" onclick="editItem(${x._i})">Edit</button><button class="rowbtn" onclick="deleteItem(${x._i})">Delete</button></td></tr>`}).join('');
+ $('empty').classList.toggle('hidden',arr.length>0);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.setPhysical=(i,v)=>{items[i].physical=v===''?null:Number(v);save()};
+window.deleteItem=i=>{if(confirm('Delete this stock item?')){items.splice(i,1);save()}};
+window.editItem=i=>{let x=items[i],name=prompt('Item name',x.name);if(name===null)return;let sku=prompt('Item code / barcode',x.sku||'');if(sku===null)return;let sys=prompt('Computer quantity',x.system);if(sys===null||sys===''||!Number.isFinite(Number(sys))||Number(sys)<0)return alert('Enter a valid quantity');x.name=name.trim()||x.name;x.sku=sku;x.system=Number(sys);save()};
+$('add').onclick=()=>{let name=$('name').value.trim(),sys=$('systemQty').value,phy=$('physicalQty').value;if(!name||sys===''||Number(sys)<0)return alert('Enter item name and a valid computer quantity.');items.push({name,sku:$('sku').value.trim(),system:Number(sys),physical:phy===''?null:Number(phy)});['name','sku','systemQty','physicalQty'].forEach(k=>$(k).value='');save();$('name').focus()};
+['search','filter','sort'].forEach(k=>$(k).addEventListener(k==='search'?'input':'change',render));
+$('clear').onclick=()=>{if(confirm('Delete ALL items from this count? Export a backup first if needed.')){items=[];save()}};
+$('export').onclick=()=>{let meta=['Store: '+$('store').value,'Count date: '+$('date').value,'Counted by: '+$('counter').value,'Reviewed by: '+$('reviewer').value];let data=[['Item name','Item code','Computer quantity','Physical quantity','Variance','Status'],...items.map(x=>[x.name,x.sku,x.system,x.physical??'',variance(x)??'',status(x)])];let csv=[...meta.map(x=>[x]),[],...data].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(csv,'stock-reconciliation.csv','text/csv')};
+function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('file').onchange=async e=>{let file=e.target.files[0];if(!file)return;let txt=await file.text(),lines=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());let parse=line=>{let out=[],cur='',inside=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'){cur+='"';i++}else if(c==='"')inside=!inside;else if(c===','&&!inside){out.push(cur);cur=''}else cur+=c}out.push(cur);return out};
+ let head=parse(lines.shift()).map(x=>x.trim().toLowerCase());let find=names=>head.findIndex(h=>names.some(n=>h===n||h.includes(n)));
+ let ni=find(['item name','product name','description','medicine','name']),si=find(['item code','barcode','sku','code']),qi=find(['computer qty','system qty','stock qty','quantity','qty','on hand']);
+ if(ni<0||qi<0){alert('Could not detect columns. CSV needs an item name/description column and a quantity/qty column.');e.target.value='';return}
+ let added=0;for(let line of lines){let c=parse(line);let name=(c[ni]||'').trim(),q=Number((c[qi]||'').trim());if(name&&Number.isFinite(q)&&q>=0){let sku=si>=0?(c[si]||'').trim():'';let existing=items.find(x=>sku&&x.sku===sku||!sku&&x.name.toLowerCase()===name.toLowerCase());if(existing){existing.name=name;existing.sku=sku||existing.sku;existing.system=q;existing.physical=null}else items.push({name,sku,system:q,physical:null});added++}}
+ save();alert(added+' stock rows imported.');e.target.value='';
+};
+render();
+</script></body></html>
